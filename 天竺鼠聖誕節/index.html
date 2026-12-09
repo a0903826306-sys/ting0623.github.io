@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天竺鼠聖誕節 – 小金魚的世界</title>
+<meta name="description" content="天竺鼠的聖誕節：不是拆家就是要討吃的，聖誕節也一樣 515151">
+<style>
+  :root {
+    --night: #14213d;
+    --night2: #1f3a5f;
+    --red: #d7263d;
+    --green: #2e7d4f;
+    --cream: #fff8ec;
+    --fur: #e8a85c;
+    --fur-dark: #b9733a;
+    --gold: #f6c453;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--cream);
+    background: linear-gradient(180deg, var(--night) 0%, var(--night2) 70%, #e9f1f7 70%, #ffffff 100%);
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  header { text-align: center; padding: 40px 16px 0; position: relative; z-index: 2; }
+  header a.back { position: absolute; left: 16px; top: 16px; color: var(--cream); opacity: .75; font-size: 14px; text-decoration: none; }
+  header a.back:hover { opacity: 1; text-decoration: underline; }
+  h1 { font-size: clamp(32px, 7vw, 56px); margin: 0 0 8px; letter-spacing: 2px; text-shadow: 0 3px 0 var(--red); }
+  .sub { margin: 0; opacity: .85; font-size: clamp(15px, 3.5vw, 18px); }
+  .countdown { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 15px; }
+
+  .stage { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 20px 16px 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+  .tree { width: min(36vw, 230px); flex-shrink: 0; }
+  .pig-wrap { position: relative; width: min(52vw, 340px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pig-wrap:focus-visible { outline: 3px dashed var(--gold); outline-offset: 6px; border-radius: 16px; }
+  #pig { width: 100%; display: block; transform-origin: 50% 100%; }
+  #pig.hop { animation: hop .45s ease; }
+  #pig.chew .mouth { animation: chew .18s 5 linear; }
+  @keyframes hop { 0%{transform:translateY(0)} 30%{transform:translateY(-38px) rotate(-6deg)} 55%{transform:translateY(0) scaleY(.9)} 75%{transform:translateY(-10px)} 100%{transform:translateY(0)} }
+  @keyframes chew { 50% { transform: translateY(2px) scaleX(.7); } }
+  .bubble { position: absolute; left: 50%; top: -6px; transform: translate(-50%, 0) scale(.6); opacity: 0; background: #fff; color: var(--night); font-weight: 700; padding: 8px 14px; border-radius: 16px; white-space: nowrap; transition: all .25s ease; pointer-events: none; font-size: 16px; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
+  .bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+
+  .light { animation: twinkle 1.6s infinite ease-in-out; }
+  .light:nth-of-type(2n) { animation-delay: .4s; }
+  .light:nth-of-type(3n) { animation-delay: .8s; }
+  @keyframes twinkle { 50% { opacity: .25; } }
+
+  main { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; color: var(--night); }
+  .card { background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(20,33,61,.12); margin-bottom: 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 20px; }
+  .feed { display: flex; flex-wrap: wrap; gap: 10px; }
+  .feed button { font: inherit; font-size: 16px; border: 2px solid var(--green); background: #f2fbf5; color: var(--green); padding: 10px 14px; border-radius: 14px; cursor: pointer; transition: transform .1s; }
+  .feed button:hover { background: var(--green); color: #fff; }
+  .feed button:active { transform: scale(.94); }
+  .stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: 15px; }
+  .meter { height: 12px; border-radius: 999px; background: #eee; overflow: hidden; margin-top: 8px; }
+  .meter > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width .3s ease; }
+  .hint { font-size: 14px; color: #667; margin: 10px 0 0; }
+  ul.wish { margin: 0; padding-left: 1.2em; line-height: 1.9; }
+  .flyer { position: fixed; z-index: 20; font-size: 30px; pointer-events: none; transition: transform .6s cubic-bezier(.5,-0.3,.6,1), opacity .6s; }
+  footer { text-align: center; color: #889; font-size: 13px; padding-bottom: 30px; position: relative; z-index: 2; }
+  @media (prefers-reduced-motion: reduce) {
+    #pig.hop, .light, #pig.chew .mouth { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header>
+  <a class="back" href="https://ting0623.github.io/%E5%A4%A9%E7%AB%BA%E9%BC%A0/">← 回天竺鼠</a>
+  <h1>天竺鼠聖誕節</h1>
+  <p class="sub">平常不是拆家就是要討吃的，聖誕節也一樣 🎄</p>
+  <div class="countdown" id="countdown">🎁</div>
+</header>
+
+<section class="stage">
+  <svg class="tree" viewBox="0 0 200 260" aria-hidden="true">
+    <polygon points="100,8 106,22 121,22 109,31 113,45 100,37 87,45 91,31 79,22 94,22" fill="#f6c453"/>
+    <polygon points="100,30 160,110 40,110" fill="#2e7d4f"/>
+    <polygon points="100,70 175,170 25,170" fill="#2a6f47"/>
+    <polygon points="100,120 190,235 10,235" fill="#256341"/>
+    <rect x="88" y="235" width="24" height="22" fill="#7a4a2a"/>
+    <g>
+      <circle class="light" cx="80" cy="95" r="5" fill="#d7263d"/>
+      <circle class="light" cx="120" cy="90" r="5" fill="#f6c453"/>
+      <circle class="light" cx="65" cy="150" r="5" fill="#5bc0eb"/>
+      <circle class="light" cx="100" cy="140" r="5" fill="#d7263d"/>
+      <circle class="light" cx="140" cy="155" r="5" fill="#fff"/>
+      <circle class="light" cx="50" cy="215" r="5" fill="#f6c453"/>
+      <circle class="light" cx="90" cy="200" r="5" fill="#5bc0eb"/>
+      <circle class="light" cx="130" cy="210" r="5" fill="#d7263d"/>
+      <circle class="light" cx="165" cy="222" r="5" fill="#fff"/>
+    </g>
+    <!-- 紅蘿蔔裝飾 -->
+    <g transform="translate(112 112) rotate(25)">
+      <polygon points="0,0 8,0 4,22" fill="#f28c28"/>
+      <path d="M2 0 l-3 -7 M4 0 l0 -8 M6 0 l3 -7" stroke="#2e7d4f" stroke-width="2"/>
+    </g>
+  </svg>
+
+  <div class="pig-wrap" id="pigWrap" role="button" tabindex="0" aria-label="摸摸天竺鼠">
+    <div class="bubble" id="bubble">515151!</div>
+    <svg id="pig" viewBox="0 0 320 240" aria-hidden="true">
+      <!-- 影子 -->
+      <ellipse cx="160" cy="226" rx="120" ry="10" fill="rgba(0,0,0,.18)"/>
+      <!-- 身體 -->
+      <ellipse cx="165" cy="160" rx="125" ry="70" fill="var(--fur)"/>
+      <path d="M120 100 q60 -30 150 20 q20 40 -10 90 q-60 15 -120 5 z" fill="#fff6e6"/>
+      <path d="M200 110 q40 0 70 40 q-20 -5 -45 10 z" fill="var(--fur-dark)"/>
+      <!-- 腳 -->
+      <ellipse cx="95" cy="222" rx="16" ry="8" fill="#f2b8a2"/>
+      <ellipse cx="220" cy="222" rx="16" ry="8" fill="#f2b8a2"/>
+      <!-- 頭 -->
+      <ellipse cx="85" cy="150" rx="62" ry="55" fill="var(--fur)"/>
+      <!-- 耳朵 -->
+      <path d="M95 98 q20 -20 35 0 q-10 14 -35 0z" fill="#d98a7a"/>
+      <!-- 眼睛 -->
+      <circle cx="70" cy="138" r="9" fill="#1c1c1c"/>
+      <circle cx="73" cy="135" r="3" fill="#fff"/>
+      <!-- 腮紅 -->
+      <ellipse cx="55" cy="165" rx="11" ry="6" fill="#f2a1a1" opacity=".7"/>
+      <!-- 鼻子嘴巴 -->
+      <path d="M28 158 q4 -4 8 0" stroke="#7a3e2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g class="mouth" style="transform-origin:34px 170px">
+        <path d="M32 163 q2 8 8 8 M32 163 q-2 8 -8 6" stroke="#7a3e2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- 鬍鬚 -->
+      <path d="M40 160 l-30 -6 M40 164 l-32 4" stroke="#7a3e2a" stroke-width="1.5" opacity=".6"/>
+      <!-- 聖誕帽 -->
+      <g transform="rotate(-18 95 95)">
+        <path d="M45 100 q40 -75 110 -55 q-30 10 -40 55 z" fill="var(--red)"/>
+        <circle cx="160" cy="44" r="12" fill="#fff"/>
+        <rect x="38" y="92" width="85" height="18" rx="9" fill="#fff"/>
+      </g>
+      <!-- 圍巾 -->
+      <path d="M110 185 q30 15 60 -5 l4 12 q-34 22 -68 4 z" fill="var(--green)"/>
+      <rect x="150" y="190" width="14" height="30" rx="4" fill="var(--green)" transform="rotate(-10 157 205)"/>
+    </svg>
+  </div>
+</section>
+
+<main>
+  <div class="card">
+    <h2>🥕 聖誕大餐時間</h2>
+    <div class="feed" id="feed">
+      <button type="button" data-food="🥕" data-say="紅蘿蔔！515151！">🥕 紅蘿蔔</button>
+      <button type="button" data-food="🥬" data-say="生菜脆脆der～">🥬 生菜</button>
+      <button type="button" data-food="🌿" data-say="提摩西草，聖誕限定版！">🌿 牧草</button>
+      <button type="button" data-food="🍓" data-say="草莓！今天可以吃兩顆嗎？">🍓 草莓</button>
+      <button type="button" data-food="🫑" data-say="甜椒～維他命C補滿">🫑 甜椒</button>
+    </div>
+    <div class="stats">
+      <span>今天吃了 <b id="eaten">0</b> 口</span>
+      <span>被摸摸 <b id="pets">0</b> 次</span>
+      <span id="mood">心情：等你餵 👀</span>
+    </div>
+    <div class="meter" aria-hidden="true"><div id="meter"></div></div>
+    <p class="hint">點天竺鼠可以摸摸牠，點食物餵牠。吃飽了牠也還是會繼續討。</p>
+  </div>
+
+  <div class="card">
+    <h2>🎅 天竺鼠的聖誕願望清單</h2>
+    <ul class="wish">
+      <li>吃不完的紅蘿蔔（但其實一定吃得完）</li>
+      <li>一間新的木屋，好讓我繼續拆</li>
+      <li>冰箱門一開就有人餵我</li>
+      <li>聖誕老公公的鬍子看起來很好咬</li>
+      <li>每天都可以 515151</li>
+    </ul>
+  </div>
+</main>
+
+<footer>小金魚的世界 · Merry Christmas from 天竺鼠 🐹🎄</footer>
+
+<script>
+(() => {
+  // 聖誕節倒數
+  const cd = document.getElementById('countdown');
+  const now = new Date();
+  let xmas = new Date(now.getFullYear(), 11, 25);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((xmas - today) / 86400000);
+  if (days === 0) cd.textContent = '🎄 今天就是聖誕節！Merry Christmas！';
+  else if (days === -1) cd.textContent = '🎁 聖誕節剛過，天竺鼠還在討禮物';
+  else {
+    if (days < 0) xmas = new Date(now.getFullYear() + 1, 11, 25);
+    const d = Math.round((xmas - today) / 86400000);
+    cd.textContent = `🎁 距離聖誕節還有 ${d} 天`;
+  }
+
+  // 下雪
+  const c = document.getElementById('snow');
+  const ctx = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, flakes = [];
+  const resize = () => {
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    const n = Math.min(140, Math.floor(W * H / 9000));
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 2.6 + .8, s: Math.random() * .8 + .4, w: Math.random() * 6.28
+    }));
+  };
+  resize(); addEventListener('resize', resize);
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      f.y += f.s; f.w += .02; f.x += Math.sin(f.w) * .4;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+
+  // 天竺鼠互動
+  const pig = document.getElementById('pig');
+  const wrap = document.getElementById('pigWrap');
+  const bubble = document.getElementById('bubble');
+  const eatenEl = document.getElementById('eaten');
+  const petsEl = document.getElementById('pets');
+  const moodEl = document.getElementById('mood');
+  const meter = document.getElementById('meter');
+  let eaten = 0, pets = 0, bubbleTimer;
+
+  const say = (text) => {
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 1600);
+  };
+  const anim = (cls) => {
+    pig.classList.remove(cls); void pig.offsetWidth; pig.classList.add(cls);
+  };
+  const updateMood = () => {
+    const full = Math.min(100, eaten * 8);
+    meter.style.width = full + '%';
+    moodEl.textContent = eaten === 0 ? '心情：等你餵 👀'
+      : full < 40 ? '心情：還不夠喔 😤'
+      : full < 80 ? '心情：開心爆米花 🍿'
+      : full < 100 ? '心情：肚子圓滾滾 🥰'
+      : '心情：吃飽了…但還是要討 😋';
+  };
+
+  const petLines = ['515151!', '摸摸可以，但要給菜', '咕嚕咕嚕～', '聖誕快樂！給吃的！', '我才沒有拆家（拆了）', '冰箱開了嗎？'];
+  const pet = () => {
+    pets++; petsEl.textContent = pets;
+    anim('hop');
+    say(petLines[Math.floor(Math.random() * petLines.length)]);
+  };
+  wrap.addEventListener('click', pet);
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); }
+  });
+
+  document.getElementById('feed').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const from = btn.getBoundingClientRect();
+    const to = pig.getBoundingClientRect();
+    const fly = document.createElement('div');
+    fly.className = 'flyer';
+    fly.textContent = btn.dataset.food;
+    fly.style.left = (from.left + from.width / 2 - 15) + 'px';
+    fly.style.top = (from.top) + 'px';
+    document.body.appendChild(fly);
+    const dx = (to.left + to.width * 0.12) - (from.left + from.width / 2);
+    const dy = (to.top + to.height * 0.68) - from.top;
+    requestAnimationFrame(() => {
+      fly.style.transform = `translate(${dx}px, ${dy}px) scale(.5)`;
+      fly.style.opacity = '0.2';
+    });
+    setTimeout(() => {
+      fly.remove();
+      eaten++; eatenEl.textContent = eaten;
+      anim('chew');
+      say(eaten >= 13 ? '吃飽了…再一口就好 515151' : btn.dataset.say);
+      updateMood();
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>
